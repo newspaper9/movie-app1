@@ -1,0 +1,135 @@
+import type { z } from "zod";
+import type { checkoutSchema } from "@/schemas/checkout";
+import type { HALLS } from "@/constants/hall";
+
+declare global {
+  type Hall = {
+    rows: number;
+    columns: number;
+    removed: string[];
+    vipRows: string[];
+    aislesAfter: number[];
+  };
+
+  type HallId = keyof typeof HALLS;
+
+  type Movie = {
+    id: number;
+    title: string;
+    overview: string;
+    genre_ids: number[];
+    vote_average: number;
+    poster_path: string | null;
+    backdrop_path: string | null;
+  };
+
+  type MovieListItem = Movie & {
+    hall: HallId;
+    time: string;
+  };
+
+  type ScheduledMovie = Movie & { hall: HallId; time: string };
+
+  type MovieDetailsData = {
+    title: string;
+    overview: string;
+    backdrop_path: string | null;
+    poster_path: string | null;
+    vote_average: number;
+    genre_ids: number[];
+    runtime: number;
+    cast: string[];
+    trailerUrl: string | null;
+  };
+
+  type SeatInfo = {
+    id: string;
+    number: number;
+    type: "standard" | "vip";
+    price: number;
+  };
+
+  type HallRowData = {
+    letter: string;
+    vip: boolean;
+    seats: (SeatInfo | null)[];
+  };
+
+  type ShowDay = {
+    key: string;
+    label: string;
+    dateText: string;
+    fullText: string;
+  };
+
+  type CheckoutFieldsData = z.infer<typeof checkoutSchema>;
+
+  type MovieHeroProps = {
+    movie: MovieDetailsData;
+    hall: HallId;
+    movieId: number;
+    dailyTime: string;
+  };
+
+  type BookingFlowProps = {
+    movieId: number;
+    title: string;
+    poster: string | null;
+    hall: HallId;
+    dailyTime: string;
+  };
+
+  type StepTitleProps = { step: string; title: string; detail?: string };
+
+  type SchedulePickerProps = {
+    days: ShowDay[];
+    pickedDay: string;
+    onDayChange: (key: string) => void;
+    times: string[];
+    pickedTime: string | null;
+    onTimeChange: (time: string) => void;
+  };
+
+  type HallLayoutProps = {
+    rows: HallRowData[];
+    aislesAfter: number[];
+    chosenSeatIds: string[];
+    soldIds: string[];
+    onPick: (id: string) => void;
+  };
+
+  type HallRowProps = {
+    row: HallRowData;
+    aislesAfter: number[];
+    chosenSeatIds: string[];
+    soldIds: string[];
+    onPick: (id: string) => void;
+  };
+
+  type SeatButtonProps = {
+    vip?: boolean;
+    seat: SeatInfo;
+    chosen: boolean;
+    sold: boolean;
+    onPick: (id: string) => void;
+  };
+
+  type OrderCardProps = {
+    dateText: string;
+    time: string | null;
+    hallId: HallId;
+    seats: SeatInfo[];
+    onProceed: () => void;
+  };
+
+  type ReserveDialogProps = {
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+    movieTitle: string;
+    dateText: string;
+    time: string;
+    seats: SeatInfo[];
+    total: number;
+    onConfirmed: () => void;
+  };
+}
