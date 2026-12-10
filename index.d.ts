@@ -129,10 +129,26 @@ declare global {
     open: boolean;
     onOpenChange: (open: boolean) => void;
     movieTitle: string;
+    movieId: number;
+    poster?: string | null;
+    hall: HallId;
     dateText: string;
     time: string;
     seats: SeatInfo[];
     total: number;
-    onConfirmed: () => void;
+    onConfirmed: (ticketId: string) => void;
+  };
+
+  type SaveTicketInputProps = {
+    movieId: number;
+    movieTitle: string;
+    poster?: string | null;
+    hall: HallId;
+    dateText: string;
+    time: string;
+    seats: SeatInfo[];
+    total: number;
+    customerName: string;
+    customerPhone: string;
   };
 }

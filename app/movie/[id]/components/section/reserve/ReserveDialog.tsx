@@ -8,14 +8,44 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { formatMoney } from "@/app/movie/[id]/libs/pricing";
+import { saveTicket } from "@/lib/cloud-storage";
 
 export const ReserveDialog = (props: ReserveDialogProps) => {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   const phoneValid = /^\d{8}$/.test(phone);
   const canSubmit = name.trim().length > 0 && phoneValid;
   const seatIds = props.seats.map((seat) => seat.id).join(", ");
+
+  const handleConfirm = async () => {
+    if (!canSubmit || saving) return;
+
+    setSaving(true);
+    setSaveError(null);
+    try {
+      const ticketId = await saveTicket({
+        movieId: props.movieId,
+        movieTitle: props.movieTitle,
+        poster: props.poster,
+        hall: props.hall,
+        dateText: props.dateText,
+        time: props.time,
+        seats: props.seats,
+        total: props.total,
+        customerName: name.trim(),
+        customerPhone: phone,
+      });
+      props.onConfirmed(ticketId);
+    } catch (error) {
+      console.error("Failed to save ticket:", error);
+      setSaveError("Unable to save your ticket. Please try again.");
+    } finally {
+      setSaving(false);
+    }
+  };
 
   return (
     <Dialog open={props.open} onOpenChange={props.onOpenChange}>
@@ -55,9 +85,11 @@ export const ReserveDialog = (props: ReserveDialogProps) => {
           </div>
         </div>
 
-        <Button size="lg" className="h-12 w-full" onClick={props.onConfirmed}>
+        {saveError && <p role="alert" className="text-sm text-destructive">{saveError}</p>}
+
+        <Button size="lg" className="h-12 w-full" disabled={!canSubmit || saving} onClick={handleConfirm}>
           <ShieldCheck />
-          Confirm booking · {formatMoney(props.total)}
+          {saving ? "Saving..." : `Confirm booking · ${formatMoney(props.total)}`}
         </Button>
 
         <p className="text-center text-sm text-muted-foreground">Keep your ticket link private. Your QR code is your entry pass.</p>

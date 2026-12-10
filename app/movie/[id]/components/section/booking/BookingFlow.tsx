@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 
 import { HALLS } from "@/constants/hall";
 import { formatFullDate, formatShortDate, getDayLabel, getNextDates, toDateKey } from "@/app/movie/[id]/libs/dates";
@@ -23,6 +24,7 @@ const days: ShowDay[] = getNextDates().map((date) => ({
 }));
 // statenud
 export const BookingFlow = (props: BookingFlowProps) => {
+  const router = useRouter();
   const [pickedDay, setPickedDay] = useState<string>(days[0].key);
   const [pickedTime, setPickedTime] = useState<string | null>(null);
   const [chosenSeatIds, setChosenSeatIds] = useState<string[]>([]);
@@ -81,12 +83,13 @@ export const BookingFlow = (props: BookingFlowProps) => {
           onOpenChange={setReserveOpen}
           movieTitle={props.title}
           dateText={dateText}
+          movieId={props.movieId}
+          poster={props.poster}
+          hall={props.hall}
           time={pickedTime}
           seats={chosenSeats}
           total={total}
-          onConfirmed={() => {
-            // Algham 4 deer bichne
-          }}
+          onConfirmed={(ticketId) => router.push(`/ticket/${ticketId}`)}
         />
       )}
     </div>
