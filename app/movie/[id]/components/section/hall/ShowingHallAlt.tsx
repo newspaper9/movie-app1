@@ -70,19 +70,12 @@
 // };
 "use client";
 
-import { useState } from "react";
 import { HALLS } from "@/constants/hall";
 import { STANDARD_PRICE, VIP_PRICE } from "@/app/movie/[id]/libs/pricing";
 import { HallLayout } from "./HallLayout";
 
-export const ShowingHallAlt = (props: BookingFlowProps) => {
+export const ShowingHallAlt = (props: ShowingHallAltProps) => {
   const hall: Hall = HALLS[props.hall];
-  const [chosenSeatIds, setChosenSeatIds] = useState<string[]>([]);
-  const soldIds: string[] = [];
-
-  const handlePick = (id: string) => {
-    setChosenSeatIds((prev) => (prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]));
-  };
 
   const rows: HallRowData[] = Array.from({ length: hall.rows }, (_, index) => {
     const letter = String.fromCharCode(65 + index);
@@ -105,5 +98,5 @@ export const ShowingHallAlt = (props: BookingFlowProps) => {
     return { letter, vip, seats };
   });
 
-  return <HallLayout rows={rows} aislesAfter={hall.aislesAfter ?? []} chosenSeatIds={chosenSeatIds} soldIds={soldIds} onPick={handlePick} />;
+  return <HallLayout rows={rows} aislesAfter={hall.aislesAfter ?? []} chosenSeatIds={props.chosenSeatIds} soldIds={props.soldIds} onPick={props.onPick} />;
 };

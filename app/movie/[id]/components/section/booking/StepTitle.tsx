@@ -18,7 +18,7 @@ export const StepTitle = (props: StepTitleProps) => {
         <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary dark:text-stone-200">{props.step}</span>
         <h2 className="text-xl font-semibold tracking-tight">{props.title}</h2>
       </div>
-      {props.detail && <span className="text-sm text-muted-foreground">{props.detail}</span>}
+      {props.detail && <span className="ml-auto text-xs text-muted-foreground">{props.detail}</span>}
     </div>
   );
 };

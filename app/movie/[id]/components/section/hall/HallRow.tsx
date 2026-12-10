@@ -36,7 +36,7 @@ import { SeatButton } from "./SeatButton";
 
 export const HallRow = ({ row, aislesAfter, chosenSeatIds, soldIds, onPick }: HallRowProps) => {
   const rowLetter = row.letter.trim().toUpperCase();
-  const isVip = rowLetter === "E" || rowLetter === "F";
+  const isVip = row.vip;
 
   return (
     <div role="group" className={`flex items-center justify-center gap-2 rounded-lg px-2 py-1 ${isVip ? "bg-amber-500/10 ring-1 ring-amber-500/25" : ""}`}>

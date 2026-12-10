@@ -98,6 +98,8 @@ declare global {
     onPick: (id: string) => void;
   };
 
+  type ShowingHallAltProps = BookingFlowProps & Pick<HallLayoutProps, "chosenSeatIds" | "soldIds" | "onPick">;
+
   type HallRowProps = {
     row: HallRowData;
     aislesAfter: number[];
@@ -120,6 +122,7 @@ declare global {
     hallId: HallId;
     seats: SeatInfo[];
     onProceed: () => void;
+    className?: string;
   };
 
   type ReserveDialogProps = {
