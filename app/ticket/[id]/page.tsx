@@ -14,7 +14,7 @@ const TicketDetails = async ({ params }: { params: Promise<{ id: string }> }) =>
   const ticket = await getTicket(id);
   if (!ticket) notFound();
 
-  const baseUrl = "https://movie-app1-peach.vercel.app/ticket/)<id>/checkin";
+  const baseUrl = "https://movie-app1-peach.vercel.app";
   const checkInUrl = `${baseUrl}/ticket/${encodeURIComponent(ticket.id)}/checkin`;
 
   const qrSvg = await QRCode.toString(checkInUrl, {
