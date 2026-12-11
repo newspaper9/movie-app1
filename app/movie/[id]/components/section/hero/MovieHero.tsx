@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowLeft, Clock, Play, Star } from "lucide-react";
 import { GENRES } from "@/constants/genres";
 import { TrailerButton } from "./Trailerbutton";
+import { SHOWTIMES } from "@/constants/hall";
 import { BookingFlow } from "../booking/BookingFlow";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 

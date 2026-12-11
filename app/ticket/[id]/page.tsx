@@ -14,15 +14,13 @@ const TicketDetails = async ({ params }: { params: Promise<{ id: string }> }) =>
   const ticket = await getTicket(id);
   if (!ticket) notFound();
 
-  const headersList = await headers();
-  const host = headersList.get("x-forwarded-host") || headersList.get("host");
-  const protocol = headersList.get("x-forwarded-proto") || (host?.includes("localhost") ? "http" : "https");
+  const baseUrl = "https://movie-app1-peach.vercel.app/ticket/](https://movie-app1-peach.vercel.app/ticket/)<id>/checkin";
+  const checkInUrl = `${baseUrl}/ticket/${encodeURIComponent(ticket.id)}/checkin`;
 
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || (host ? `${protocol}://${host}` : "http://localhost:3000");
-//qr code oroh link
-  const checkInUrl = `${baseUrl}/ticket/${encodeURIComponent(ticket.id)}`;
-
-  const qrSvg = await QRCode.toString(checkInUrl, { type: "svg", margin: 1 });
+  const qrSvg = await QRCode.toString(checkInUrl, {
+    type: "svg",
+    margin: 1,
+  });
 
   const posterSrc = ticket.poster ? (ticket.poster.startsWith("http") ? ticket.poster : `https://image.tmdb.org/t/p/w500${ticket.poster}`) : null;
   const phoneTail = String(ticket.customerPhone ?? "").slice(-2);

@@ -7,6 +7,7 @@ import { HALLS } from "@/constants/hall";
 import { formatFullDate, formatShortDate, getDayLabel, getNextDates, toDateKey } from "@/app/movie/[id]/libs/dates";
 import { buildRows } from "@/app/movie/[id]/libs/hall-grid";
 import { MAX_SEATS } from "@/app/movie/[id]/libs/pricing";
+import { SHOWTIMES } from "@/constants/hall";
 
 import { OrderCard } from "../card/OrderCard";
 import { ChooseTimeNotice } from "../hall/ChooseTimeNotice";
@@ -87,7 +88,7 @@ export const BookingFlow = (props: BookingFlowProps) => {
       return [...prev, id];
     });
   };
-
+  const times = Array.from(new Set([props.dailyTime, ...SHOWTIMES].filter(Boolean)));
   return (
     <div>
       <section id="booking" className="scroll-mt-24 space-y-12">
