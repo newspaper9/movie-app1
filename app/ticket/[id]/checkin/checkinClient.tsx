@@ -56,7 +56,7 @@ export default function CheckinClient({ ticket }: { ticket: StoredTicket }) {
         <h1 className="mb-5 text-lg font-semibold tracking-tight sm:text-xl">Ticket check-in</h1>
 
         <div className="space-y-5">
-          <div className="overflow-hidden rounded-xl h-fit w-fit border border-border bg-card shadow-sm">
+          <div className="overflow-hidden rounded-xl  border border-border bg-card shadow-sm">
             <div className="flex items-center justify-between gap-3 bg-primary px-4 py-2.5 text-sm text-primary-foreground">
               <span className="inline-flex items-center gap-2 font-semibold">
                 <Film className="size-4" aria-hidden="true" />
@@ -117,7 +117,7 @@ export default function CheckinClient({ ticket }: { ticket: StoredTicket }) {
             </div>
           </div>
 
-          <form onSubmit={handleCheckIn} className="rounded-xl border border-foreground/15 bg-card p-5 shadow-sm">
+          <form onSubmit={handleCheckIn} className="mt-6 rounded-xl border border-foreground/15 bg-card p-5 sm:p-6">
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-base font-semibold">Staff admission</h2>
               <span className={`rounded-md border px-2.5 py-1 text-xs font-medium ${admitted ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-400" : "border-border bg-muted/60 text-muted-foreground"}`}>{label}</span>
