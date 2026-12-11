@@ -1,18 +1,51 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
+
+type CheckInResult = "admitted" | "wrong_pin" | "not_found" | "already_used" | "concurrent" | "failed";
+
+const CHECKIN_MESSAGES: Record<CheckInResult, string> = {
+  admitted: "Ticket checked in. Returning to scanner...",
+  wrong_pin: "Incorrect staff PIN.",
+  not_found: "Ticket not found.",
+  already_used: "This ticket has already been checked in.",
+  concurrent: "Ticket changed during check-in. Please scan again.",
+  failed: "Admission failed. Please try again.",
+};
 
 export default function CheckinClient({ ticket }: { ticket: StoredTicket }) {
+  const router = useRouter();
   const [pin, setPin] = useState("");
-  const [checkedIn, setCheckedIn] = useState(false);
-
-  const handleCheckIn = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    if (!pin.trim()) return;
-    setCheckedIn(true);
-  };
+  const [submitting, setSubmitting] = useState(false);
+  const [result, setResult] = useState<CheckInResult | null>(null);
 
   const posterSrc = ticket.poster ? (ticket.poster.startsWith("http") ? ticket.poster : `https://image.tmdb.org/t/p/w500${ticket.poster}`) : null;
+
+  const admitted = result === "admitted";
+  const alreadyUsed = result === "already_used";
+  const done = admitted || alreadyUsed;
+
+  const handleCheckIn = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!pin.trim() || submitting || done) return;
+
+    setSubmitting(true);
+    setResult(null);
+    await new Promise((r) => setTimeout(r, 800)); // TODO: server action-аар солино
+
+    if (pin.trim() !== "1234") {
+      setResult("wrong_pin");
+      setSubmitting(false);
+      return;
+    }
+
+    setResult("admitted");
+    setSubmitting(false);
+    setTimeout(() => router.push("/scan"), 1500);
+  };
+
+  const label = admitted ? "Checked in" : alreadyUsed ? "Already checked in" : "Awaiting check-in";
 
   return (
     <main className="min-h-screen bg-[#0a0a0a] text-white flex flex-col items-center justify-center px-4 py-10">
@@ -69,24 +102,41 @@ export default function CheckinClient({ ticket }: { ticket: StoredTicket }) {
           </div>
         </div>
 
-        <form onSubmit={handleCheckIn} className="rounded-2xl border border-white/15 bg-[#141414] p-4 space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold">Staff admission</h2>
-            <span className={`text-xs ${checkedIn ? "text-emerald-400 font-medium" : "text-zinc-400"}`}>{checkedIn ? "Checked in" : "Awaiting check-in"}</span>
-          </div>
+        <section className="rounded-2xl border border-white/15 bg-[#141414] p-4 space-y-3">
+          <h2 className="text-base font-semibold">Staff admission</h2>
 
-          <div>
-            <label className="block text-xs text-zinc-400 mb-1.5">Staff PIN</label>
-            <div className="flex gap-2">
-              <input type="password" value={pin} onChange={(e) => setPin(e.target.value)} disabled={checkedIn} placeholder="••••" className="w-full rounded-lg border border-white/15 bg-black/50 px-3 py-2 text-sm text-white outline-none focus:border-white/40 disabled:opacity-50" />
-              <button type="submit" disabled={!pin.trim() || checkedIn} className="shrink-0 rounded-lg bg-white text-black px-4 py-2 text-sm font-medium hover:bg-zinc-200 disabled:bg-zinc-700 disabled:text-zinc-400 transition">
-                {checkedIn ? "Done" : "Check in ticket"}
+          <div className="rounded-lg border border-white/15 bg-black/40 py-2.5 text-center text-sm font-medium">{label}</div>
+
+          {done ? (
+            <p className="text-sm text-zinc-400">{admitted ? "Returning to the scanner..." : "This ticket has already been used."}</p>
+          ) : (
+            <form onSubmit={handleCheckIn} className="space-y-3">
+              <label className="block text-xs text-zinc-400">Staff PIN</label>
+              <input
+                type="password"
+                value={pin}
+                onChange={(e) => {
+                  setPin(e.target.value);
+                  if (result) setResult(null);
+                }}
+                disabled={submitting}
+                placeholder="••••"
+                className="w-full rounded-lg border border-white/15 bg-black/50 px-3 py-2 text-sm outline-none focus:border-white/40"
+              />
+
+              {result && (
+                <p role="status" className="rounded-lg border border-red-500/40 px-3 py-2.5 text-sm font-medium text-red-400">
+                  {CHECKIN_MESSAGES[result]}
+                </p>
+              )}
+
+              <button type="submit" disabled={!pin.trim() || submitting} className="w-full rounded-lg bg-white py-2.5 text-sm font-medium text-black hover:bg-zinc-200 disabled:bg-zinc-600 disabled:text-zinc-300">
+                {submitting ? "Checking in…" : "Check in ticket"}
               </button>
-            </div>
-          </div>
-
-          <p className="text-xs text-zinc-500">Checking in admits everyone on this ticket.</p>
-        </form>
+              <p className="text-xs text-zinc-500">Checking in admits everyone on this ticket.</p>
+            </form>
+          )}
+        </section>
       </div>
     </main>
   );

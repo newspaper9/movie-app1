@@ -159,4 +159,12 @@ declare global {
   type ScannerProps = {
     onDetected: (ticketId: string) => void;
   };
+  type CheckInResult ={
+   "admitted"
+   "wrong_pin"
+   "not_found"
+   "already_used"
+   "concurrent"
+   "failed";
+  };
 }
