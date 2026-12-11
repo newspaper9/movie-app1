@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { Film } from "lucide-react";
 
 type CheckInResult = "admitted" | "wrong_pin" | "not_found" | "already_used" | "concurrent" | "failed";
 
@@ -21,6 +22,8 @@ export default function CheckinClient({ ticket }: { ticket: StoredTicket }) {
   const [result, setResult] = useState<CheckInResult | null>(null);
 
   const posterSrc = ticket.poster ? (ticket.poster.startsWith("http") ? ticket.poster : `https://image.tmdb.org/t/p/w500${ticket.poster}`) : null;
+
+  const phoneTail = String(ticket.customerPhone ?? "").slice(-2);
 
   const admitted = result === "admitted";
   const alreadyUsed = result === "already_used";
@@ -48,96 +51,117 @@ export default function CheckinClient({ ticket }: { ticket: StoredTicket }) {
   const label = admitted ? "Checked in" : alreadyUsed ? "Already checked in" : "Awaiting check-in";
 
   return (
-    <main className="min-h-screen bg-[#0a0a0a] text-white flex flex-col items-center justify-center px-4 py-10">
-      <div className="w-full max-w-md space-y-5">
-        <h1 className="text-2xl font-bold tracking-tight">Ticket check-in</h1>
+    <main className="main-content">
+      <section className="mx-auto max-w-sm px-4 py-6 sm:py-8">
+        <h1 className="mb-5 text-lg font-semibold tracking-tight sm:text-xl">Ticket check-in</h1>
 
-        <div className="rounded-2xl border border-white/15 bg-[#141414] overflow-hidden">
-          <div className="bg-white text-black px-4 py-2.5 flex items-center justify-between text-xs font-semibold">
-            <span>Box Office</span>
-            <span>ADMIT {ticket.seats.length}</span>
-          </div>
+        <div className="space-y-5">
+          <div className="overflow-hidden rounded-xl h-fit w-fit border border-border bg-card shadow-sm">
+            <div className="flex items-center justify-between gap-3 bg-primary px-4 py-2.5 text-sm text-primary-foreground">
+              <span className="inline-flex items-center gap-2 font-semibold">
+                <Film className="size-4" aria-hidden="true" />
+                Box Office
+              </span>
+              <span className="font-mono text-xs uppercase tracking-wider">ADMIT {ticket.seats.length}</span>
+            </div>
 
-          <div className="p-4 flex gap-4 border-b border-white/10">
-            <div className="w-20 h-28 rounded-lg bg-zinc-800 shrink-0 overflow-hidden flex items-center justify-center text-xs text-zinc-400">{posterSrc ? <img src={posterSrc} alt={ticket.movieTitle} className="h-full w-full object-cover" /> : "Poster"}</div>
-            <div className="flex flex-col justify-center">
-              <h2 className="text-lg font-semibold">{ticket.movieTitle}</h2>
-              <p className="text-sm text-zinc-400 mt-1">{ticket.dateText}</p>
-            </div>
-          </div>
-
-          <div className="px-4 py-3.5 grid grid-cols-3 gap-2 border-b border-white/10">
-            <div>
-              <p className="text-xs text-zinc-400">Showtime</p>
-              <p className="text-base font-bold mt-0.5">{ticket.time}</p>
-            </div>
-            <div>
-              <p className="text-xs text-zinc-400">Hall</p>
-              <p className="text-base font-bold mt-0.5">{ticket.hall}</p>
-            </div>
-            <div>
-              <p className="text-xs text-zinc-400">Seats</p>
-              <div className="flex flex-wrap gap-1.5 mt-1">
-                {ticket.seats.map((seat, idx) => (
-                  <span key={idx} className="px-2 py-0.5 text-xs rounded border border-white/20 bg-white/5">
-                    {seat.id}
-                  </span>
-                ))}
+            <div className="flex items-center gap-4 p-4">
+              <div className="relative aspect-[2/3] w-20 shrink-0 overflow-hidden rounded-lg bg-muted ring-1 ring-border">
+                {posterSrc ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={posterSrc} alt={ticket.movieTitle} className="h-full w-full object-cover" />
+                ) : (
+                  <div className="flex h-full items-center justify-center text-xs text-muted-foreground">Poster</div>
+                )}
+              </div>
+              <div className="min-w-0">
+                <h2 className="break-words font-heading text-lg font-semibold leading-tight">{ticket.movieTitle}</h2>
+                <p className="mt-1 text-sm text-muted-foreground">{ticket.dateText}</p>
               </div>
             </div>
-          </div>
 
-          <div className="p-4 space-y-2">
-            <div>
-              <p className="text-xs text-zinc-400">Ticket holder</p>
-              <p className="text-base font-semibold">{ticket.customerName}</p>
+            <div className="border-t border-border px-4 py-3.5">
+              <div className="flex flex-wrap gap-x-6 gap-y-2">
+                <div>
+                  <p className="text-xs text-muted-foreground">Showtime</p>
+                  <p className="text-lg font-semibold tabular-nums">{ticket.time}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-muted-foreground">Hall</p>
+                  <p className="text-lg font-semibold">{ticket.hall}</p>
+                </div>
+                <div className="min-w-0">
+                  <p className="text-xs text-muted-foreground">Seats</p>
+                  <div className="mt-1 flex flex-wrap gap-1.5">
+                    {ticket.seats.map((seat, idx) => (
+                      <span key={seat.id || idx} className="rounded border border-border bg-muted px-2 py-0.5 font-mono text-sm">
+                        {seat.id}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </div>
             </div>
 
-            <div className="pt-2 border-t border-dashed border-white/15 flex items-center justify-between">
-              <span className="text-sm text-zinc-400">Total</span>
-              <span className="text-base font-bold">₮ {Number(ticket.total || 0).toLocaleString()}</span>
+            <div className="flex flex-col gap-1 border-t border-dashed border-border bg-muted/40 p-4 text-card-foreground">
+              <p className="text-xs text-muted-foreground">Ticket holder</p>
+              <p className="break-words text-base font-semibold">{ticket.customerName}</p>
+              {phoneTail && <p className="text-xs text-muted-foreground">•••• ••{phoneTail}</p>}
+
+              <div className="mt-2 flex items-center justify-between border-t border-dashed border-border pt-2.5 text-sm">
+                <span>Total</span>
+                <span className="font-semibold tabular-nums">₮ {Number(ticket.total || 0).toLocaleString()}</span>
+              </div>
+
+              <p className="mt-1 break-all font-mono text-xs text-muted-foreground">{ticket.id}</p>
+            </div>
+          </div>
+
+          <form onSubmit={handleCheckIn} className="rounded-xl border border-foreground/15 bg-card p-5 shadow-sm">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-base font-semibold">Staff admission</h2>
+              <span className={`rounded-md border px-2.5 py-1 text-xs font-medium ${admitted ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-400" : "border-border bg-muted/60 text-muted-foreground"}`}>{label}</span>
             </div>
 
-            <p className="text-xs text-zinc-500 font-mono pt-1">{ticket.id}</p>
-          </div>
-        </div>
-
-        <section className="rounded-2xl border border-white/15 bg-[#141414] p-4 space-y-3">
-          <h2 className="text-base font-semibold">Staff admission</h2>
-
-          <div className="rounded-lg border border-white/15 bg-black/40 py-2.5 text-center text-sm font-medium">{label}</div>
-
-          {done ? (
-            <p className="text-sm text-zinc-400">{admitted ? "Returning to the scanner..." : "This ticket has already been used."}</p>
-          ) : (
-            <form onSubmit={handleCheckIn} className="space-y-3">
-              <label className="block text-xs text-zinc-400">Staff PIN</label>
-              <input
-                type="password"
-                value={pin}
-                onChange={(e) => {
-                  setPin(e.target.value);
-                  if (result) setResult(null);
-                }}
-                disabled={submitting}
-                placeholder="••••"
-                className="w-full rounded-lg border border-white/15 bg-black/50 px-3 py-2 text-sm outline-none focus:border-white/40"
-              />
+            <div className="mt-4 border-t border-border pt-4">
+              {done ? (
+                <p className="text-sm text-muted-foreground">{admitted ? "Returning to the scanner..." : "This ticket has already been used."}</p>
+              ) : (
+                <>
+                  <label htmlFor="staff-pin" className="mb-2 block text-xs font-medium text-muted-foreground">
+                    Staff PIN
+                  </label>
+                  <div className="flex items-center gap-2">
+                    <input
+                      id="staff-pin"
+                      type="password"
+                      value={pin}
+                      onChange={(e) => {
+                        setPin(e.target.value);
+                        if (result) setResult(null);
+                      }}
+                      disabled={submitting}
+                      placeholder="••••"
+                      className="h-10 w-36 rounded-lg border border-input bg-background px-3 text-sm outline-none transition-colors focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 disabled:opacity-50"
+                    />
+                    <button type="submit" disabled={!pin.trim() || submitting} className="h-10 shrink-0 rounded-lg border border-border bg-muted px-4 text-xs font-medium text-foreground transition-colors hover:bg-accent disabled:opacity-50">
+                      {submitting ? "Checking in…" : "Check in ticket"}
+                    </button>
+                  </div>
+                </>
+              )}
 
               {result && (
-                <p role="status" className="rounded-lg border border-red-500/40 px-3 py-2.5 text-sm font-medium text-red-400">
+                <p role="status" className={`mt-3 rounded-lg border px-3 py-2 text-xs font-medium ${admitted ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-400" : "border-red-500/40 bg-red-500/10 text-red-400"}`}>
                   {CHECKIN_MESSAGES[result]}
                 </p>
               )}
 
-              <button type="submit" disabled={!pin.trim() || submitting} className="w-full rounded-lg bg-white py-2.5 text-sm font-medium text-black hover:bg-zinc-200 disabled:bg-zinc-600 disabled:text-zinc-300">
-                {submitting ? "Checking in…" : "Check in ticket"}
-              </button>
-              <p className="text-xs text-zinc-500">Checking in admits everyone on this ticket.</p>
-            </form>
-          )}
-        </section>
-      </div>
+              <p className="mt-3 text-xs text-muted-foreground">Checking in admits everyone on this ticket.</p>
+            </div>
+          </form>
+        </div>
+      </section>
     </main>
   );
 }
