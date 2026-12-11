@@ -136,6 +136,7 @@ declare global {
     time: string;
     seats: SeatInfo[];
     total: number;
+    onConflict?: (seatIds: string[]) => void;
     onConfirmed: (ticketId: string) => void;
   };
 
@@ -150,5 +151,12 @@ declare global {
     total: number;
     customerName: string;
     customerPhone: string;
+  };
+  type StoredTicket = SaveTicketInputProps & {
+    id: string;
+    createdAt: string;
+  };
+  type ScannerProps = {
+    onDetected: (ticketId: string) => void;
   };
 }

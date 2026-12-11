@@ -17,16 +17,22 @@ export const ReserveDialog = (props: ReserveDialogProps) => {
   const [saveError, setSaveError] = useState<string | null>(null);
 
   const phoneValid = /^\d{8}$/.test(phone);
-  const canSubmit = name.trim().length > 0 && phoneValid;
+  const canSubmit = name.trim().length >= 2 && phoneValid;
   const seatIds = props.seats.map((seat) => seat.id).join(", ");
+
+  const handleOpenChange = (open: boolean) => {
+    if (!open) setSaveError(null);
+    props.onOpenChange(open);
+  };
 
   const handleConfirm = async () => {
     if (!canSubmit || saving) return;
 
     setSaving(true);
     setSaveError(null);
+
     try {
-      const ticketId = await saveTicket({
+      const result = await saveTicket({
         movieId: props.movieId,
         movieTitle: props.movieTitle,
         poster: props.poster,
@@ -38,7 +44,14 @@ export const ReserveDialog = (props: ReserveDialogProps) => {
         customerName: name.trim(),
         customerPhone: phone,
       });
-      props.onConfirmed(ticketId);
+
+      // Server "ok: false" butsaasan bol (jishee n suudal avagdsan) dialog dotor haruulna
+      if (!result.ok) {
+        setSaveError(result.error);
+        return;
+      }
+
+      props.onConfirmed(result.id);
     } catch (error) {
       console.error("Failed to save ticket:", error);
       setSaveError("Unable to save your ticket. Please try again.");
@@ -48,7 +61,7 @@ export const ReserveDialog = (props: ReserveDialogProps) => {
   };
 
   return (
-    <Dialog open={props.open} onOpenChange={props.onOpenChange}>
+    <Dialog open={props.open} onOpenChange={handleOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="text-2xl font-bold tracking-tight">You’re almost there.</DialogTitle>
@@ -85,7 +98,11 @@ export const ReserveDialog = (props: ReserveDialogProps) => {
           </div>
         </div>
 
-        {saveError && <p role="alert" className="text-sm text-destructive">{saveError}</p>}
+        {saveError && (
+          <p role="alert" className="text-sm text-destructive">
+            {saveError}
+          </p>
+        )}
 
         <Button size="lg" className="h-12 w-full" disabled={!canSubmit || saving} onClick={handleConfirm}>
           <ShieldCheck />

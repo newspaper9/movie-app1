@@ -1,12 +1,16 @@
 import Link from "next/link";
 import { ArrowLeft, Clock, Play, Star } from "lucide-react";
 import { GENRES } from "@/constants/genres";
+import { TrailerButton } from "./Trailerbutton";
 import { BookingFlow } from "../booking/BookingFlow";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 
 export const MovieHero = (props: MovieHeroProps) => {
   const genres = props.movie.genre_ids.map((id) => GENRES[id]).filter(Boolean);
   const backdrop = props.movie.backdrop_path ? `https://image.tmdb.org/t/p/original${props.movie.backdrop_path}` : null;
   const poster = props.movie.poster_path ? `https://image.tmdb.org/t/p/w500${props.movie.poster_path}` : null;
+
+  console.log(props.movie);
 
   return (
     <div className="pb-20 lg:pb-0">
@@ -49,32 +53,19 @@ export const MovieHero = (props: MovieHeroProps) => {
               <p className="mt-5 text-sm leading-7 text-zinc-300">{props.movie.overview}</p>
 
               {props.movie.cast.length > 0 && (
-                <div className="mt-4 text-xs leading-5">
-                  <p className="text-sm">
+                <div className="mt-4 text-xs mb-5 leading-5">
+                  <p className="text-xs">
                     <span className="font-semibold text-zinc-200">Starring </span>
-                    <span className="text-zinc-400">{props.movie.cast.join(" · ")}</span>
+                    <span className="text-zinc-400 ">{props.movie.cast.join(" · ")}</span>
                   </p>
                 </div>
               )}
 
-              {props.movie.trailerUrl && (
-                <div className="mt-5">
-                  <a
-                    href={props.movie.trailerUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="group/button inline-flex shrink-0 items-center justify-center rounded-lg border bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-8 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 border-white/20 bg-white/5 text-white hover:bg-white/10 hover:text-white"
-                  >
-                    <Play size={16} aria-hidden="true" />
-                    Watch trailer
-                  </a>
-                </div>
-              )}
+              {props.movie.trailerUrl && <TrailerButton title={props.movie.title} trailerUrl={props.movie.trailerUrl} />}
             </div>
           </div>
         </div>
       </section>
-      
     </div>
   );
 };

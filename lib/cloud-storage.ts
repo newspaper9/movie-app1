@@ -1,35 +1,71 @@
-// "use server";
-
-// import { randomUUID } from "crypto";
-// import { put } from "@vercel/blob";
-
-// export const saveTicket = async (values: SaveTicketInputProps): Promise<string> => {
-//   const ticket = {
-//     ...values,
-//     id: randomUUID(),
-//     createdAt: new Date().toISOString(),
-//   };
-
-//   const safeDate = values.dateText.replace(/[^a-zA-Z0-9-]/g, "-");
-//   const safeTime = values.time.replace(/[^a-zA-Z0-9-]/g, "-");
-
-//   await put(`tickets/${values.movieId}-${safeDate}-${safeTime}.json`, JSON.stringify(ticket, null, 2), {
-//     access: "private",
-//     contentType: "application/json",
-//     allowOverwrite: true,
-//   });
-
-//   return ticket.id;
-// };
-
 "use server";
 
 import { randomUUID } from "crypto";
-import { get, put } from "@vercel/blob";
+import { BlobNotFoundError, get, put } from "@vercel/blob";
+import { HALLS } from "@/constants/hall";
+import { buildRows } from "@/app/movie/[id]/libs/hall-grid";
+import { MAX_SEATS } from "@/app/movie/[id]/libs/pricing";
 
-export const saveTicket = async (values: SaveTicketInputProps): Promise<string> => {
+const showingKey = (movieId: number, dateText: string, time: string) => `${movieId}_${dateText.replace(/[^a-zA-Z0-9]/g, "-")}_${time.replace(":", "-")}`;
+
+// null = file baikhgui. Busad aldaa garval throw hiine (hooson jagsaalt bolgokhgui)
+const readJson = async <T>(path: string): Promise<T | null> => {
+  try {
+    // useCache: false → hamgiin suuliin zahialsan suudliig unshina
+    const result = await get(path, { access: "private", useCache: false });
+    if (!result || result.statusCode !== 200) return null;
+    return JSON.parse(await new Response(result.stream).text()) as T;
+  } catch (error) {
+    if (error instanceof BlobNotFoundError) return null;
+    throw error;
+  }
+};
+
+export const getSoldSeatIds = async (movieId: number, dateText: string, time: string): Promise<string[]> => {
+  const sold = await readJson<string[]>(`sold/${showingKey(movieId, dateText, time)}.json`);
+  return sold ?? [];
+};
+
+type SaveResult = { ok: true; id: string } | { ok: false; error: string; takenSeatIds?: string[] };
+
+export const saveTicket = async (values: SaveTicketInputProps): Promise<SaveResult> => {
+  // 1. Suudal ni ene hall-d bgaa esekhiig shalgaad, une-g server deer avna
+  const hallSeats = new Map(
+    buildRows(HALLS[values.hall])
+      .flatMap((row) => row.seats)
+      .filter((seat): seat is SeatInfo => seat !== null)
+      .map((seat) => [seat.id, seat]),
+  );
+
+  if (values.seats.length === 0 || values.seats.length > MAX_SEATS) {
+    return { ok: false, error: `Choose 1 to ${MAX_SEATS} seats.` };
+  }
+
+  const seats: SeatInfo[] = [];
+  for (const picked of values.seats) {
+    const seat = hallSeats.get(picked.id);
+    if (!seat) return { ok: false, error: `Seat ${picked.id} does not exist.` };
+    seats.push(seat);
+  }
+  const total = seats.reduce((sum, seat) => sum + seat.price, 0);
+
+  // 2. Zahialsan suudal baigaa esekhiig shalgana
+  const alreadySold = await getSoldSeatIds(values.movieId, values.dateText, values.time);
+  const taken = seats.filter((seat) => alreadySold.includes(seat.id));
+
+  if (taken.length > 0) {
+    return {
+      ok: false,
+      error: `Seat ${taken.map((s) => s.id).join(", ")} was just taken. Please pick another.`,
+      takenSeatIds: taken.map((s) => s.id),
+    };
+  }
+
+  // 3. Hadgalna
   const ticket = {
     ...values,
+    seats,
+    total,
     id: randomUUID(),
     createdAt: new Date().toISOString(),
   };
@@ -39,18 +75,15 @@ export const saveTicket = async (values: SaveTicketInputProps): Promise<string> 
     contentType: "application/json",
   });
 
-  return ticket.id;
+  const merged = [...new Set([...alreadySold, ...seats.map((s) => s.id)])];
+
+  await put(`sold/${showingKey(values.movieId, values.dateText, values.time)}.json`, JSON.stringify(merged), {
+    access: "private",
+    contentType: "application/json",
+    allowOverwrite: true,
+  });
+
+  return { ok: true, id: ticket.id };
 };
 
-export const getTicket = async (id: string) => {
-  try {
-    const result = await get(`tickets/${id}.json`, { access: "private" });
-    if (!result || result.statusCode !== 200) return null;
-
-    const text = await new Response(result.stream).text();
-    return JSON.parse(text);
-  } catch (err) {
-    console.error("Failed to read ticket:", err);
-    return null;
-  }
-};
+export const getTicket = async (id: string): Promise<StoredTicket | null> => readJson<StoredTicket>(`tickets/${id}.json`);
