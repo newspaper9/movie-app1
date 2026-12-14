@@ -29,7 +29,7 @@ export const MovieHero = (props: MovieHeroProps) => {
             <div className="relative hidden aspect-2/3 w-44 shrink-0 overflow-hidden rounded-xl shadow-2xl sm:block">{poster && <img src={poster} alt={`${props.movie.title} poster`} sizes="256px" className="h-full w-full object-cover" />}</div>
 
             <div className="max-w-2xl py-3">
-              <span className="rounded-full border border-border bg-card/60 px-3 py-1 text-[11px] font-bold tracking-widest uppercase backdrop-blur">Hall {props.hall}</span>
+              <span className="group/badge inline-flex h-5 w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-4xl border px-2 py-0.5 whitespace-nowrap transition-all focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3! [a]:hover:bg-muted [a]:hover:text-muted-foreground border-white/20 bg-black/60 text-xs font-semibold tracking-widest text-white">HALL {props.hall}</span>
 
               <h1 className="mt-4 text-4xl font-black tracking-tight md:text-6xl">{props.movie.title}</h1>
 
