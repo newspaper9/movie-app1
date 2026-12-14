@@ -165,16 +165,4 @@ declare global {
     onDetected: (ticketId: string) => void;
   };
   type CheckInResult = "admitted" | "wrong_pin" | "not_found" | "already_used" | "concurrent" | "failed";
-
-  type ScanSummary = {
-    movieTitle: string;
-    dateText: string;
-    time: string;
-    hall: HallId;
-    seats: string[];
-    customerName: string;
-    checkedAt?: string;
-  };
-
-  type ScanCheckInResult = { state: "admitted"; ticket: ScanSummary } | { state: "already_checked"; ticket: ScanSummary } | { state: "not_found" } | { state: "unauthorized" } | { state: "failed" };
 }

@@ -96,11 +96,7 @@ export const getTicket = async (id: string): Promise<StoredTicket | null> => {
 
 // ---------- Check-in ----------
 
-const isPinCorrect = (input: string, expected: string) => {
-  const a = Buffer.from(input);
-  const b = Buffer.from(expected);
-  return a.length === b.length && timingSafeEqual(a, b);
-};
+const isPinCorrect = (input: string, expected: string) => input === expected;
 
 export const checkInTicket = async (id: string, pin: string): Promise<CheckInResult> => {
   const staffPin = process.env.STAFF_PIN;
@@ -123,9 +119,4 @@ export const checkInTicket = async (id: string, pin: string): Promise<CheckInRes
     console.error("Check-in failed:", error);
     return "failed";
   }
-};
-
-export const verifyStaffPin = async (pin: string): Promise<boolean> => {
-  const staffPin = process.env.STAFF_PIN;
-  return Boolean(staffPin) && isPinCorrect(pin, staffPin as string);
 };
