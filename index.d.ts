@@ -152,24 +152,17 @@ declare global {
     customerName: string;
     customerPhone: string;
   };
-  type TicketStatus = "valid" | "used";
+  type TicketStatus = "checked" | "used";
 
-type StoredTicket = SaveTicketInputProps & {
-  id: string;
-  createdAt: string;
-  status: TicketStatus;
-  usedAt?: string; // check-in hiisen tsag
-};
+  type StoredTicket = SaveTicketInputProps & {
+    id: string;
+    createdAt: string;
+    status: TicketStatus;
+    usedAt?: string; // check-in hiisen tsag
   };
+
   type ScannerProps = {
     onDetected: (ticketId: string) => void;
   };
-  type CheckInResult = {
-    admitted;
-    wrong_pin;
-    not_found;
-    already_used;
-    concurrent;
-    failed;
-  };
+  type CheckInResult = "admitted" | "wrong_pin" | "not_found" | "already_used" | "concurrent" | "failed";
 }

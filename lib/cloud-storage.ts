@@ -1,6 +1,6 @@
 "use server";
 
-import { randomUUID } from "crypto";
+import { randomUUID, timingSafeEqual } from "crypto";
 import { BlobNotFoundError, get, put } from "@vercel/blob";
 import { HALLS } from "@/constants/hall";
 import { buildRows } from "@/app/movie/[id]/libs/hall-grid";
@@ -86,4 +86,37 @@ export const saveTicket = async (values: SaveTicketInputProps): Promise<SaveResu
   return { ok: true, id: ticket.id };
 };
 
-export const getTicket = async (id: string): Promise<StoredTicket | null> => readJson<StoredTicket>(`tickets/${id}.json`);
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+// id-g file-iin zamd oruulakhaas umnu shalgana (../ met yum oruulakhaas sergiilne)
+export const getTicket = async (id: string): Promise<StoredTicket | null> => {
+  if (!UUID_REGEX.test(id)) return null;
+  return readJson<StoredTicket>(`tickets/${id}.json`);
+};
+
+// ---------- Check-in ----------
+
+const isPinCorrect = (input: string, expected: string) => input === expected;
+
+export const checkInTicket = async (id: string, pin: string): Promise<CheckInResult> => {
+  const staffPin = process.env.STAFF_PIN;
+  if (!staffPin) return "failed";
+  if (!isPinCorrect(pin, staffPin)) return "wrong_pin";
+
+  try {
+    const ticket = await getTicket(id);
+    if (!ticket) return "not_found";
+    if (ticket.status === "checked") return "already_used";
+
+    await put(`tickets/${ticket.id}.json`, JSON.stringify({ ...ticket, status: "checked", checkedAt: new Date().toISOString() }, null, 2), {
+      access: "private",
+      contentType: "application/json",
+      allowOverwrite: true,
+    });
+
+    return "admitted";
+  } catch (error) {
+    console.error("Check-in failed:", error);
+    return "failed";
+  }
+};
