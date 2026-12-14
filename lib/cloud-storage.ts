@@ -68,8 +68,8 @@ export const saveTicket = async (values: SaveTicketInputProps): Promise<SaveResu
     total,
     id: randomUUID(),
     createdAt: new Date().toISOString(),
+    status: "valid" as const,
   };
-
   await put(`tickets/${ticket.id}.json`, JSON.stringify(ticket, null, 2), {
     access: "private",
     contentType: "application/json",

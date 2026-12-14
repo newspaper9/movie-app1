@@ -35,7 +35,7 @@ export default function CheckinClient({ ticket }: { ticket: StoredTicket }) {
 
     setSubmitting(true);
     setResult(null);
-    await new Promise((r) => setTimeout(r, 800)); // TODO: server action-аар солино
+    await new Promise((r) => setTimeout(r, 800)); // TODO: server action-r silino
 
     if (pin.trim() !== "1234") {
       setResult("wrong_pin");
