@@ -25,6 +25,8 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-hook-form": "^7.93.0",
+    "react-media-devices": "^1.2.1",
+    "react-zxing": "^3.0.0",
     "shadcn": "^4.24.1",
     "tailwind-merge": "^3.7.3",
     "zod": "^4.6.7"

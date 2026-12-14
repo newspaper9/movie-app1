@@ -106,7 +106,7 @@ export const ReserveDialog = (props: ReserveDialogProps) => {
 
         <Button size="lg" className="h-12 w-full" disabled={!canSubmit || saving} onClick={handleConfirm}>
           <ShieldCheck />
-          {saving ? "Saving..." : `Confirm booking · ${formatMoney(props.total)}`}
+          {saving ? "Booking..." : `Confirm booking · ${formatMoney(props.total)}`}
         </Button>
 
         <p className="text-center text-sm text-muted-foreground">Keep your ticket link private. Your QR code is your entry pass.</p>
